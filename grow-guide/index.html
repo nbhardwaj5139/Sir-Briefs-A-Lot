@@ -1,660 +1,760 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Backyard Grow Guide</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Backyard Almanac</title>
 <style>
-  :root {
-    --bg: #f4f7f2;
-    --surface: #ffffff;
-    --surface-2: #eaf1e6;
-    --text: #22301f;
-    --text-soft: #5a6b54;
-    --accent: #3e7c3a;
-    --accent-strong: #2c5e29;
-    --accent-soft: #d8ead4;
-    --border: #d4ded0;
-    --shadow: 0 4px 16px rgba(34, 48, 31, 0.10);
-    --gold: #b98a2f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #151a13;
-      --surface: #1e2619;
-      --surface-2: #26301f;
-      --text: #e6ede2;
-      --text-soft: #a3b39a;
-      --accent: #7fbf6f;
-      --accent-strong: #9ed48f;
-      --accent-soft: #2e3f27;
-      --border: #37432f;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-      --gold: #d9b25f;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #151a13;
-    --surface: #1e2619;
-    --surface-2: #26301f;
-    --text: #e6ede2;
-    --text-soft: #a3b39a;
-    --accent: #7fbf6f;
-    --accent-strong: #9ed48f;
-    --accent-soft: #2e3f27;
-    --border: #37432f;
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    --gold: #d9b25f;
-  }
+/* ============================================================
+   Palette — a seed-packet almanac: green-biased seed paper,
+   botanical ink, leaf green, marigold. Light is the base state.
+   ============================================================ */
+:root {
+  --paper:      #eef1e6;
+  --card:       #f8f9f3;
+  --card-2:     #e4e9d8;
+  --ink:        #1b2a1e;
+  --ink-soft:   #55654f;
+  --ink-faint:  #8b9885;
+  --leaf:       #2f6b3c;
+  --leaf-deep:  #21502c;
+  --marigold:   #a97615;
+  --rule:       #c9d2ba;
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-    line-height: 1.6;
-  }
-  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px 60px; }
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --body: "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --util: ui-sans-serif, "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
-  /* ---------- Hero ---------- */
-  header {
-    background: linear-gradient(150deg, var(--accent-soft), var(--bg) 70%);
-    border-bottom: 1px solid var(--border);
-    padding: 44px 0 36px;
+  --measure: 62ch;
+  --s1: 6px; --s2: 12px; --s3: 20px; --s4: 32px; --s5: 52px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:     #12170f;
+    --card:      #1b2216;
+    --card-2:    #232c1d;
+    --ink:       #e6ebdd;
+    --ink-soft:  #a8b69c;
+    --ink-faint: #77836d;
+    --leaf:      #86c07a;
+    --leaf-deep: #a5d69a;
+    --marigold:  #d8b055;
+    --rule:      #35402c;
   }
-  .hero {
-    max-width: 1020px; margin: 0 auto; padding: 0 20px;
-    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
-  }
-  .avatar-slot {
-    position: relative; width: 128px; height: 128px; flex: none;
-    border-radius: 50%; cursor: pointer;
-    border: 4px solid var(--accent);
-    box-shadow: var(--shadow);
-    overflow: hidden; background: var(--surface-2);
-  }
-  .avatar-slot img { width: 100%; height: 100%; object-fit: cover; display: none; }
-  .avatar-slot.has-photo img { display: block; }
-  .avatar-slot.has-photo .avatar-placeholder { display: none; }
-  .avatar-placeholder {
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: var(--accent); font-size: 11px; font-weight: 600; text-align: center; gap: 4px;
-    padding: 8px;
-  }
-  .avatar-placeholder svg { width: 44px; height: 44px; }
-  .avatar-slot:hover::after {
-    content: "change photo";
-    position: absolute; inset: auto 0 0 0;
-    background: rgba(0,0,0,0.55); color: #fff;
-    font-size: 10px; text-align: center; padding: 3px 0;
-  }
-  .verified {
-    position: absolute; right: 2px; bottom: 6px;
-    width: 26px; height: 26px; border-radius: 50%;
-    background: #2ebd59; border: 2px solid var(--surface);
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 14px; font-weight: 700;
-  }
-  .hero-text h1 { font-size: 30px; line-height: 1.2; }
-  .hero-text .grower-name {
-    color: var(--accent-strong); outline: none;
-    border-bottom: 2px dashed transparent;
-  }
-  .hero-text .grower-name:hover, .hero-text .grower-name:focus {
-    border-bottom-color: var(--accent);
-  }
-  .hero-text p { color: var(--text-soft); max-width: 520px; margin-top: 6px; }
-  .hero-badges { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .badge {
-    font-size: 12px; font-weight: 600;
-    background: var(--accent-soft); color: var(--accent-strong);
-    border-radius: 999px; padding: 4px 12px;
-  }
+}
+:root[data-theme="dark"] {
+  --paper:     #12170f;
+  --card:      #1b2216;
+  --card-2:    #232c1d;
+  --ink:       #e6ebdd;
+  --ink-soft:  #a8b69c;
+  --ink-faint: #77836d;
+  --leaf:      #86c07a;
+  --leaf-deep: #a5d69a;
+  --marigold:  #d8b055;
+  --rule:      #35402c;
+}
 
-  /* ---------- Tabs ---------- */
-  nav.tabs {
-    display: flex; gap: 8px; margin: 26px 0 22px; flex-wrap: wrap;
-  }
-  .tab-btn {
-    border: 1px solid var(--border); background: var(--surface);
-    color: var(--text); font: inherit; font-weight: 600; font-size: 14px;
-    padding: 9px 18px; border-radius: 999px; cursor: pointer;
-    transition: background .15s, color .15s;
-  }
-  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  :root[data-theme="dark"] .tab-btn.active, .tab-btn.active { color: #fff; }
-  .panel { display: none; }
-  .panel.active { display: block; animation: fadeUp .25s ease; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
 
-  h2.section { font-size: 22px; margin-bottom: 4px; }
-  .section-sub { color: var(--text-soft); font-size: 14px; margin-bottom: 18px; }
+.eyebrow {
+  font-family: var(--util);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--marigold);
+}
 
-  /* ---------- Strain cards ---------- */
-  .strain-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;
-  }
-  .strain-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 18px; cursor: pointer;
-    box-shadow: var(--shadow); transition: transform .15s, border-color .15s;
-  }
-  .strain-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-  .strain-card .type-row { display: flex; justify-content: space-between; align-items: center; }
-  .strain-type {
-    font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-    color: var(--accent-strong);
-  }
-  .difficulty { font-size: 12px; color: var(--gold); letter-spacing: 2px; }
-  .strain-card h3 { font-size: 18px; margin: 6px 0 4px; }
-  .strain-card .blurb { font-size: 13.5px; color: var(--text-soft); }
-  .stat-row {
-    display: flex; gap: 14px; margin-top: 12px; padding-top: 12px;
-    border-top: 1px dashed var(--border); flex-wrap: wrap;
-  }
-  .stat { font-size: 12px; color: var(--text-soft); }
-  .stat b { display: block; color: var(--text); font-size: 13px; }
+.sheet { max-width: 940px; margin: 0 auto; padding: 0 24px 72px; }
 
-  /* ---------- Strain detail modal ---------- */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 22, 12, 0.55);
-    display: none; align-items: flex-start; justify-content: center;
-    padding: 40px 16px; overflow-y: auto; z-index: 50;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--surface); border-radius: 16px; max-width: 640px; width: 100%;
-    padding: 28px; border: 1px solid var(--border); box-shadow: var(--shadow);
-    animation: fadeUp .2s ease;
-  }
-  .modal .close-x {
-    float: right; background: none; border: none; color: var(--text-soft);
-    font-size: 22px; cursor: pointer; line-height: 1;
-  }
-  .modal h3 { font-size: 24px; margin-bottom: 2px; }
-  .modal .modal-type { color: var(--accent-strong); font-weight: 600; font-size: 13px; }
-  .grower-note {
-    margin: 16px 0; padding: 14px 16px;
-    background: var(--surface-2); border-left: 4px solid var(--accent);
-    border-radius: 0 10px 10px 0; font-size: 14.5px;
-  }
-  .grower-note .who {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
-    font-weight: 700; font-size: 13px; color: var(--accent-strong);
-  }
-  .grower-note .who img, .grower-note .who .mini-ph {
-    width: 26px; height: 26px; border-radius: 50%; object-fit: cover;
-    background: var(--accent-soft); display: inline-flex;
-    align-items: center; justify-content: center; font-size: 13px; flex: none;
-  }
-  .stage-notes dt { font-weight: 700; font-size: 14px; margin-top: 12px; color: var(--accent-strong); }
-  .stage-notes dd { font-size: 14px; color: var(--text); margin-left: 0; }
+/* ---------------- Masthead ---------------- */
+.masthead {
+  border-bottom: 3px double var(--rule);
+  padding: var(--s5) 0 var(--s4);
+  margin-bottom: var(--s4);
+}
+.masthead-inner {
+  display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap;
+}
+.portrait {
+  position: relative; flex: none;
+  width: 132px; height: 156px;
+  border: 1px solid var(--rule);
+  background: var(--card-2);
+  padding: 6px;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.portrait:hover { border-color: var(--leaf); }
+.portrait .frame {
+  width: 100%; height: 100%; overflow: hidden; position: relative;
+  background: var(--card);
+}
+.portrait img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.portrait.has-photo img { display: block; }
+.portrait.has-photo .empty { display: none; }
+.empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; color: var(--ink-faint); text-align: center; padding: 10px;
+  font-family: var(--util); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase;
+}
+.empty svg { width: 40px; height: 40px; }
+.portrait figcaption {
+  position: absolute; left: 0; right: 0; bottom: -26px;
+  font-family: var(--util); font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-faint); text-align: center;
+}
+.masthead-text { flex: 1; min-width: 280px; }
+.masthead h1 {
+  font-size: clamp(34px, 5.4vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -.015em;
+  margin: 10px 0 0;
+}
+.masthead h1 .name {
+  color: var(--leaf-deep);
+  font-style: italic;
+  outline: none;
+  border-bottom: 1px dotted transparent;
+  cursor: text;
+}
+.masthead h1 .name:hover, .masthead h1 .name:focus { border-bottom-color: var(--leaf); }
+.standfirst {
+  margin-top: var(--s2); max-width: var(--measure);
+  color: var(--ink-soft); font-size: 17px;
+}
+.credentials {
+  margin-top: var(--s3); padding-top: var(--s2);
+  border-top: 1px solid var(--rule);
+  display: flex; gap: var(--s3); flex-wrap: wrap;
+  font-family: var(--util); font-size: 12px; letter-spacing: .04em;
+  color: var(--ink-soft);
+}
+.credentials span::before { content: "— "; color: var(--marigold); }
 
-  /* ---------- Method timeline ---------- */
-  .timeline { position: relative; margin-top: 8px; }
-  .step {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-    margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow);
-  }
-  .step-head {
-    display: flex; align-items: center; gap: 14px; padding: 15px 18px;
-    cursor: pointer; user-select: none;
-  }
-  .step-num {
-    flex: none; width: 38px; height: 38px; border-radius: 50%;
-    background: var(--accent); color: #fff; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; font-size: 16px;
-  }
-  .step.done .step-num { background: var(--gold); }
-  .step-head h3 { font-size: 16.5px; flex: 1; }
-  .step-head .when { font-size: 12.5px; color: var(--text-soft); white-space: nowrap; }
-  .chev { transition: transform .2s; color: var(--text-soft); }
-  .step.open .chev { transform: rotate(180deg); }
-  .step-body { display: none; padding: 0 18px 18px 70px; }
-  .step.open .step-body { display: block; }
-  .step-body p { font-size: 14.5px; margin-bottom: 10px; }
-  .checklist { list-style: none; }
-  .checklist li {
-    display: flex; align-items: flex-start; gap: 10px;
-    font-size: 14px; padding: 5px 0; cursor: pointer;
-  }
-  .checklist li .box {
-    flex: none; width: 18px; height: 18px; margin-top: 2px;
-    border: 2px solid var(--accent); border-radius: 5px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; color: #fff;
-  }
-  .checklist li.checked .box { background: var(--accent); }
-  .checklist li.checked { color: var(--text-soft); text-decoration: line-through; }
-  .progress-wrap { margin: 4px 0 20px; }
-  .progress-bar {
-    height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
-    border: 1px solid var(--border);
-  }
-  .progress-fill {
-    height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), var(--gold));
-    transition: width .3s ease;
-  }
-  .progress-label { font-size: 12.5px; color: var(--text-soft); margin-top: 5px; }
-  .reset-btn {
-    margin-top: 14px; background: none; border: 1px solid var(--border);
-    color: var(--text-soft); font: inherit; font-size: 13px;
-    padding: 7px 14px; border-radius: 8px; cursor: pointer;
-  }
-  .reset-btn:hover { color: var(--text); border-color: var(--text-soft); }
+/* ---------------- Section nav ---------------- */
+nav {
+  display: flex; gap: var(--s4); flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--s4);
+}
+.tab {
+  appearance: none; background: none; border: 0;
+  font-family: var(--util); font-size: 12.5px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink-faint); cursor: pointer;
+  padding: 0 0 12px; margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  transition: color .18s, border-color .18s;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--leaf-deep); border-bottom-color: var(--marigold); }
+.tab:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
 
-  /* ---------- Tips ---------- */
-  .tip-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    padding: 26px; text-align: center; box-shadow: var(--shadow);
-    max-width: 640px; margin: 0 auto;
-  }
-  .tip-card .quote { font-size: 19px; font-style: italic; line-height: 1.5; }
-  .tip-card .topic {
-    display: inline-block; margin-bottom: 12px;
-    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--accent-strong); background: var(--accent-soft);
-    padding: 4px 12px; border-radius: 999px;
-  }
-  .tip-nav { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
-  .tip-nav button {
-    background: var(--accent); color: #fff; border: none; font: inherit;
-    width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px;
-  }
-  .tip-count { align-self: center; font-size: 13px; color: var(--text-soft); }
+.panel[hidden] { display: none; }
+.panel { animation: rise .28s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .panel { animation: none; }
+  * { transition: none !important; }
+}
 
-  footer {
-    margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border);
-    font-size: 12.5px; color: var(--text-soft); text-align: center;
-  }
-  input[type="file"] { display: none; }
+.section-head { margin-bottom: var(--s4); }
+.section-head h2 { font-size: 27px; margin: 4px 0 6px; }
+.section-head p { color: var(--ink-soft); max-width: var(--measure); font-size: 15.5px; }
+
+/* ---------------- Seed packets ---------------- */
+.packets { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: var(--s3); }
+.packet {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  padding: var(--s3);
+  text-align: left; font: inherit; color: inherit;
+  cursor: pointer;
+  display: flex; flex-direction: column; gap: var(--s1);
+  transition: border-color .18s, transform .18s;
+}
+.packet::before {
+  content: ""; position: absolute; inset: 5px 5px auto 5px; height: 1px;
+  background: var(--rule);
+}
+.packet:hover { border-color: var(--leaf); transform: translateY(-2px); }
+.packet:focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+.packet .kind {
+  font-family: var(--util); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--leaf-deep);
+  margin-top: var(--s1);
+}
+.packet h3 { font-size: 23px; line-height: 1.15; }
+.packet .blurb { font-size: 14.5px; color: var(--ink-soft); flex: 1; }
+.spec {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2);
+  border-top: 1px solid var(--rule); padding-top: var(--s2); margin-top: var(--s2);
+}
+.spec div { font-family: var(--util); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+.spec b {
+  display: block; font-family: var(--body); font-size: 14px; font-weight: 600;
+  letter-spacing: normal; text-transform: none; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pips { font-family: var(--util); font-size: 11px; letter-spacing: .18em; color: var(--marigold); }
+
+/* ---------------- Detail dialog ---------------- */
+dialog {
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink);
+  max-width: 620px; width: calc(100% - 32px); padding: var(--s4);
+  box-shadow: 0 18px 50px rgba(12, 20, 10, .28);
+}
+dialog::backdrop { background: rgba(14, 22, 12, .58); }
+.dialog-close {
+  float: right; background: none; border: 0; cursor: pointer;
+  color: var(--ink-faint); font-size: 26px; line-height: 1; padding: 0 0 0 12px;
+}
+.dialog-close:hover { color: var(--ink); }
+dialog h3 { font-size: 30px; margin: 6px 0 2px; }
+.note {
+  margin: var(--s3) 0; padding: var(--s3);
+  background: var(--card-2); border-left: 3px solid var(--marigold);
+  font-size: 16px;
+}
+.note .by { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.note .by img {
+  width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; display: none;
+}
+.note .by.has-photo img { display: block; }
+.note .by .who {
+  font-family: var(--util); font-size: 11px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--leaf-deep);
+}
+dl { margin: 0; }
+dl dt {
+  font-family: var(--util); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--marigold);
+  margin-top: var(--s3);
+}
+dl dd { margin: 2px 0 0; font-size: 15.5px; }
+
+/* ---------------- Season timeline ---------------- */
+.gauge { margin-bottom: var(--s4); }
+.gauge-track { height: 6px; background: var(--card-2); border: 1px solid var(--rule); }
+.gauge-fill { height: 100%; width: 0; background: var(--leaf); transition: width .35s ease; }
+.gauge-label {
+  margin-top: 8px; font-family: var(--util); font-size: 11.5px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.stage { border-top: 1px solid var(--rule); }
+.stage:last-of-type { border-bottom: 1px solid var(--rule); }
+.stage-head {
+  width: 100%; appearance: none; background: none; border: 0; font: inherit; color: inherit;
+  display: flex; align-items: baseline; gap: var(--s3);
+  padding: var(--s3) 0; cursor: pointer; text-align: left;
+}
+.stage-head:focus-visible { outline: 2px solid var(--leaf); outline-offset: -2px; }
+.ordinal {
+  font-family: var(--display); font-size: 30px; line-height: 1;
+  color: var(--ink-faint); flex: none; width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.stage.complete .ordinal { color: var(--marigold); }
+.stage-head h3 { font-size: 21px; flex: 1; }
+.stage-head .when {
+  font-family: var(--util); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-faint); white-space: nowrap;
+}
+.stage-body { padding: 0 0 var(--s4) 64px; max-width: 640px; }
+.stage-body > p { margin-bottom: var(--s3); font-size: 16px; }
+.stage-body[hidden] { display: none; }
+ul.jobs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+ul.jobs li { display: flex; }
+ul.jobs button {
+  appearance: none; background: none; border: 0; font: inherit; color: inherit;
+  display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  padding: 5px 0; cursor: pointer; font-size: 15.5px; width: 100%;
+}
+ul.jobs .tick {
+  flex: none; width: 17px; height: 17px; margin-top: 4px;
+  border: 1px solid var(--leaf); background: var(--card);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 1; color: var(--card);
+}
+ul.jobs button[aria-pressed="true"] .tick { background: var(--leaf); color: var(--card); }
+ul.jobs button[aria-pressed="true"] .job-text { color: var(--ink-faint); text-decoration: line-through; }
+ul.jobs button:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.restart {
+  margin-top: var(--s4); appearance: none; background: none;
+  border: 1px solid var(--rule); color: var(--ink-soft);
+  font-family: var(--util); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 10px 18px; cursor: pointer;
+}
+.restart:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+/* ---------------- Tips ---------------- */
+.tip {
+  background: var(--card); border: 1px solid var(--rule);
+  padding: var(--s5) var(--s4); max-width: 620px; margin: 0 auto; text-align: center;
+}
+.tip .topic { display: block; margin-bottom: var(--s3); }
+.tip blockquote {
+  margin: 0; font-family: var(--display); font-size: clamp(20px, 3vw, 25px);
+  line-height: 1.42; font-style: italic; text-wrap: balance;
+}
+.tip .attrib {
+  margin-top: var(--s3); font-family: var(--util); font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint);
+}
+.tip-controls {
+  display: flex; align-items: center; justify-content: center; gap: var(--s3);
+  margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule);
+}
+.tip-controls button {
+  appearance: none; background: none; border: 1px solid var(--rule);
+  color: var(--ink-soft); width: 38px; height: 38px; cursor: pointer;
+  font-size: 17px; line-height: 1;
+}
+.tip-controls button:hover { border-color: var(--leaf); color: var(--leaf-deep); }
+.tip-controls .of {
+  font-family: var(--util); font-size: 11.5px; letter-spacing: .1em;
+  color: var(--ink-faint); font-variant-numeric: tabular-nums;
+}
+
+footer {
+  margin-top: var(--s5); padding-top: var(--s3);
+  border-top: 3px double var(--rule);
+  font-family: var(--util); font-size: 12px; line-height: 1.7;
+  color: var(--ink-faint); max-width: var(--measure);
+}
+input[type="file"] { display: none; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="hero">
-    <div class="avatar-slot" id="avatarSlot" title="Click to add / change the grower's photo">
-      <img id="avatarImg" alt="The grower">
-      <div class="avatar-placeholder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="12" cy="8.2" r="3.6"/>
-          <path d="M4.5 20c.9-3.6 4-5.4 7.5-5.4s6.6 1.8 7.5 5.4"/>
-        </svg>
-        <span>add his photo</span>
+<header class="masthead">
+  <div class="sheet masthead-inner" style="padding-bottom:0">
+    <figure class="portrait" id="portrait" style="margin:0" title="Add or change the grower's photo">
+      <div class="frame">
+        <img id="portraitImg" alt="The grower in his garden">
+        <div class="empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+            <circle cx="12" cy="8.4" r="3.7"/>
+            <path d="M4.6 20.2c.9-3.7 4-5.6 7.4-5.6s6.5 1.9 7.4 5.6"/>
+          </svg>
+          <span>Add his photo</span>
+        </div>
       </div>
-      <div class="verified" title="Trusted grower">✓</div>
-    </div>
-    <input type="file" id="photoInput" accept="image/*">
-    <div class="hero-text">
-      <h1><span class="grower-name" id="growerName" contenteditable="true" spellcheck="false">The Grower</span>'s Backyard Grow Guide</h1>
-      <p>Years of seasons in one backyard, distilled into the exact routine he follows from seed to jar — strain by strain, week by week. Click his name to personalize it.</p>
-      <div class="hero-badges">
-        <span class="badge">🌱 Organic living soil</span>
-        <span class="badge">☀️ Outdoor / backyard</span>
-        <span class="badge">🤝 Happy to share</span>
+      <figcaption>The grower</figcaption>
+    </figure>
+
+    <div class="masthead-text">
+      <span class="eyebrow">A backyard grower's own notes</span>
+      <h1>The <span class="name" id="growerName" contenteditable="true" spellcheck="false">Grower</span>'s Backyard Almanac</h1>
+      <p class="standfirst">
+        Every season he keeps notes: which strains earned their space, what he did to them
+        and when, and the small habits that separate a good harvest from a great one.
+        This is that notebook, opened up. Click his name to set it.
+      </p>
+      <div class="credentials">
+        <span>Grown in living soil</span>
+        <span>Outdoors, full sun</span>
+        <span>Shared freely</span>
       </div>
     </div>
   </div>
 </header>
 
-<div class="wrap">
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="strains">🌿 Strains</button>
-    <button class="tab-btn" data-tab="method">📋 His Method</button>
-    <button class="tab-btn" data-tab="tips">💡 Grower's Tips</button>
+<main class="sheet">
+  <nav role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-strains" aria-controls="panel-strains" aria-selected="true">The Strains</button>
+    <button class="tab" role="tab" id="tab-method" aria-controls="panel-method" aria-selected="false">His Season</button>
+    <button class="tab" role="tab" id="tab-tips" aria-controls="panel-tips" aria-selected="false">What He'd Tell You</button>
   </nav>
 
-  <!-- ============ STRAINS ============ -->
-  <section class="panel active" id="panel-strains">
-    <h2 class="section">Strains he grows</h2>
-    <p class="section-sub">Tap a card for his strain-specific notes at every stage.</p>
-    <div class="strain-grid" id="strainGrid"></div>
-  </section>
-
-  <!-- ============ METHOD ============ -->
-  <section class="panel" id="panel-method">
-    <h2 class="section">The seed-to-jar routine</h2>
-    <p class="section-sub">Expand each stage and tick off the checklist as you go — your progress is saved on this device.</p>
-    <div class="progress-wrap">
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="progress-label" id="progressLabel">0% of the season complete</div>
+  <section class="panel" id="panel-strains" role="tabpanel" aria-labelledby="tab-strains">
+    <div class="section-head">
+      <span class="eyebrow">Six he keeps coming back to</span>
+      <h2>The strains</h2>
+      <p>Filled pips mark how demanding a plant is on a backyard grower. Open any packet for his notes at each stage of its life.</p>
     </div>
-    <div class="timeline" id="timeline"></div>
-    <button class="reset-btn" id="resetProgress">Start a new season (reset checklist)</button>
+    <div class="packets" id="packets"></div>
   </section>
 
-  <!-- ============ TIPS ============ -->
-  <section class="panel" id="panel-tips">
-    <h2 class="section">Straight from the grower</h2>
-    <p class="section-sub">The little things he says make the biggest difference.</p>
-    <div class="tip-card">
-      <span class="topic" id="tipTopic"></span>
-      <p class="quote" id="tipQuote"></p>
-      <div class="tip-nav">
-        <button id="tipPrev" aria-label="Previous tip">‹</button>
-        <span class="tip-count" id="tipCount"></span>
-        <button id="tipNext" aria-label="Next tip">›</button>
+  <section class="panel" id="panel-method" role="tabpanel" aria-labelledby="tab-method" hidden>
+    <div class="section-head">
+      <span class="eyebrow">Seed to jar, in order</span>
+      <h2>His season</h2>
+      <p>Seven stages, each one following the last. Tick the jobs off as you do them — the almanac remembers your place on this device.</p>
+    </div>
+    <div class="gauge">
+      <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
+      <p class="gauge-label" id="gaugeLabel">0% of the season done</p>
+    </div>
+    <div id="timeline"></div>
+    <button class="restart" id="restart">Start a new season</button>
+  </section>
+
+  <section class="panel" id="panel-tips" role="tabpanel" aria-labelledby="tab-tips" hidden>
+    <div class="section-head">
+      <span class="eyebrow">The short version</span>
+      <h2>What he'd tell you</h2>
+      <p>The advice he gives friends who ask where to start.</p>
+    </div>
+    <article class="tip">
+      <span class="eyebrow topic" id="tipTopic"></span>
+      <blockquote id="tipQuote"></blockquote>
+      <p class="attrib" id="tipAttrib"></p>
+      <div class="tip-controls">
+        <button id="tipPrev" aria-label="Previous tip">&#8249;</button>
+        <span class="of" id="tipOf"></span>
+        <button id="tipNext" aria-label="Next tip">&#8250;</button>
       </div>
-    </div>
+    </article>
   </section>
 
   <footer>
-    Grow guide for personal, home cultivation. Cannabis laws differ by country, state and city —
-    always check that home growing is legal where you live, respect plant-count limits, and keep it away from minors.
+    A record of one person's home garden, not legal or agricultural advice. Cannabis
+    cultivation is legal in some places, limited in others and an offence in many —
+    check the law where you live, respect plant counts, and keep the garden secure and
+    away from minors.
   </footer>
-</div>
+</main>
 
-<!-- Strain detail modal -->
-<div class="modal-backdrop" id="modalBackdrop">
-  <div class="modal" role="dialog" aria-modal="true">
-    <button class="close-x" id="modalClose" aria-label="Close">×</button>
-    <div class="modal-type" id="modalType"></div>
-    <h3 id="modalName"></h3>
-    <div class="grower-note">
-      <div class="who">
-        <img id="modalAvatar" alt="" style="display:none">
-        <span class="mini-ph" id="modalAvatarPh">🌿</span>
-        <span id="modalWho">His take</span>
-      </div>
-      <span id="modalTake"></span>
+<input type="file" id="photoInput" accept="image/*">
+
+<dialog id="detail">
+  <button class="dialog-close" id="detailClose" aria-label="Close">&times;</button>
+  <span class="eyebrow" id="detailKind"></span>
+  <h3 id="detailName"></h3>
+  <div class="note">
+    <div class="by" id="detailBy">
+      <img id="detailPhoto" alt="">
+      <span class="who" id="detailWho">His take</span>
     </div>
-    <dl class="stage-notes" id="modalStages"></dl>
+    <p id="detailTake"></p>
   </div>
-</div>
+  <dl id="detailStages"></dl>
+</dialog>
 
 <script>
-/* ================= Data ================= */
+/* =================== Content =================== */
 const STRAINS = [
   {
-    name: "Northern Lights", type: "Indica", difficulty: 1,
-    blurb: "His 'can't-miss' plant. Compact, tough, forgiving — the one he hands to friends starting out.",
-    flower: "7–8 wks", height: "Short & bushy", yield: "Solid",
-    take: "If it's your first season, grow this. It shrugs off cold nights and beginner mistakes, stays discreet, and still fills jars.",
+    name: "Northern Lights", kind: "Indica", demand: 1,
+    blurb: "His can't-miss plant. Compact, tough and forgiving — the one he hands to friends growing their first season.",
+    flower: "7–8 wks", height: "Bushy", size: "Solid",
+    take: "If it's your first year, grow this. It shrugs off cold nights and beginner mistakes, stays discreet behind a fence, and still fills jars.",
     stages: {
-      "Veg": "Minimal training needed — one topping around week 4 is plenty. Keep it simple.",
-      "Flower": "Starts fast once days shorten. Dense buds, so he spaces branches for airflow late season.",
-      "Harvest": "Ready early — often first plant down in his yard. Cloudy trichomes with a few amber ones."
+      "In veg": "Barely needs training. One topping around week four is plenty — he leaves it alone otherwise.",
+      "In flower": "Moves fast once the days shorten. Buds are dense, so he opens up the branches late for airflow.",
+      "At harvest": "Usually the first plant down in his yard. Cloudy trichomes with the first few ambers showing."
     }
   },
   {
-    name: "Blue Dream", type: "Sativa-dominant hybrid", difficulty: 2,
-    blurb: "The crowd-pleaser. Vigorous, tall, and his biggest yielder in a good summer.",
-    flower: "9–10 wks", height: "Tall", yield: "Heavy",
-    take: "Give it room and it pays you back double. His tallest fence-line spot belongs to Blue Dream every year.",
+    name: "Blue Dream", kind: "Sativa-dominant hybrid", demand: 2,
+    blurb: "The crowd-pleaser and his heaviest yielder in a good summer, provided it gets room to run.",
+    flower: "9–10 wks", height: "Tall", size: "Heavy",
+    take: "Give it space and it pays you back double. The sunniest stretch of his fence line belongs to Blue Dream every year.",
     stages: {
-      "Veg": "Tops twice and low-stress-trains hard, or it turns into a tree. Hungry — feeds it more than the others.",
-      "Flower": "Big stretch in the first two weeks of flower — he stakes early, before buds get heavy.",
-      "Harvest": "Long colas benefit from a slow, careful dry. Worth the extra patience."
+      "In veg": "Tops it twice and trains the branches down hard, or it turns into a tree. Hungrier than anything else he grows.",
+      "In flower": "Stretches enormously in the first fortnight. He stakes it before that, never after.",
+      "At harvest": "Long colas want a slow, unhurried dry. The patience is the whole point."
     }
   },
   {
-    name: "White Widow", type: "Balanced hybrid", difficulty: 1,
-    blurb: "Old-school resin machine. Frosty, dependable, handles humid spells better than most.",
-    flower: "8–9 wks", height: "Medium", yield: "Good",
-    take: "The plant that got him hooked on growing. When the buds go white with resin in September, you'll see why.",
+    name: "White Widow", kind: "Balanced hybrid", demand: 1,
+    blurb: "Old-school resin machine. Frosty, dependable, and better in a humid spell than most of the garden.",
+    flower: "8–9 wks", height: "Medium", size: "Good",
+    take: "The plant that got him into growing. When it goes white with resin in September you understand the name.",
     stages: {
-      "Veg": "Naturally even canopy — light training only. Great structure on its own.",
-      "Flower": "Resin appears early. He goes easy on nitrogen once flowering starts.",
-      "Harvest": "Sticky trim — he keeps rubbing alcohol nearby for scissors and takes his time."
+      "In veg": "Builds an even canopy on its own. Light training only — it has good structure already.",
+      "In flower": "Resin shows up early. He eases off the nitrogen the moment flowering starts.",
+      "At harvest": "Sticky trim. Rubbing alcohol stays next to the scissors and he takes his time."
     }
   },
   {
-    name: "Sour Diesel", type: "Sativa", difficulty: 3,
-    blurb: "The connoisseur's pick. Loud aroma, long season, needs his sunniest corner.",
-    flower: "10–11 wks", height: "Very tall & stretchy", yield: "Good",
-    take: "Not the easiest houseguest — stretchy, smelly, and late to finish — but nothing else in the garden smells like it.",
+    name: "Sour Diesel", kind: "Sativa", demand: 3,
+    blurb: "The connoisseur's pick: loud, stretchy and late, and it gets his sunniest corner for the trouble.",
+    flower: "10–11 wks", height: "Very tall", size: "Good",
+    take: "Not an easy houseguest — it stretches, it smells, it finishes last — but nothing else in the garden smells remotely like it.",
     stages: {
-      "Veg": "Stretches constantly. He trellises it and bends main stems weekly to keep it under fence height.",
-      "Flower": "Late finisher — plan for it to still be flowering when the others are in jars. Watch autumn rain.",
-      "Harvest": "He harvests in stages, taking ripe top colas first and giving lower buds another week of sun."
+      "In veg": "Stretches without stopping. He trellises it and bends the main stems weekly to keep it under the fence line.",
+      "In flower": "Still flowering when everything else is jarred. Autumn rain is the thing to watch.",
+      "At harvest": "Taken in stages: ripe top colas first, lower buds given another week of sun."
     }
   },
   {
-    name: "Gorilla Glue #4", type: "Hybrid", difficulty: 2,
-    blurb: "Heavy, resin-drenched buds that literally glue his scissors shut. Needs strong support.",
-    flower: "8–9 wks", height: "Medium-tall", yield: "Heavy",
-    take: "Strongest plant-to-effort ratio in the yard. Just don't skip the stakes — the buds get heavier than the branches can hold.",
+    name: "Gorilla Glue #4", kind: "Hybrid", demand: 2,
+    blurb: "Resin-drenched buds heavy enough to glue the scissors shut and bend the branches holding them.",
+    flower: "8–9 wks", height: "Mid-tall", size: "Heavy",
+    take: "The best return on effort in the whole yard. Just don't skip the stakes — the buds outgrow the branches every single time.",
     stages: {
-      "Veg": "Sturdy grower, takes topping well. He builds a support cage before flowering, not after.",
-      "Flower": "Buds bulk up fast in the last three weeks. Checks branch joints after every windy day.",
-      "Harvest": "Dense buds need a slow dry with good airflow to avoid mold — never rushes this one."
+      "In veg": "Sturdy, and takes topping well. He builds the support cage before flowering rather than scrambling later.",
+      "In flower": "Bulks up hard in the last three weeks. He checks the branch joints after any windy day.",
+      "At harvest": "Dense buds need a slow dry with real airflow. This is the one he never rushes."
     }
   },
   {
-    name: "Amnesia Haze", type: "Sativa", difficulty: 3,
-    blurb: "His long-game project plant. Needs a long warm autumn, rewards patience like nothing else.",
-    flower: "10–12 wks", height: "Tall", yield: "Good",
-    take: "This one is for growers who like a challenge. Half the skill is just holding your nerve into late October.",
+    name: "Amnesia Haze", kind: "Sativa", demand: 3,
+    blurb: "His long-game plant. Wants a warm autumn and rewards the wait like nothing else he grows.",
+    flower: "10–12 wks", height: "Tall", size: "Good",
+    take: "This one is for growers who want a challenge. Half the skill is holding your nerve deep into October.",
     stages: {
-      "Veg": "Starts slow, then takes off. He starts it earliest indoors to stretch the season.",
-      "Flower": "Airy buds handle moisture better than dense strains, but the long finish means mold checks every few days.",
-      "Harvest": "The last plant standing in his yard every year. Trichome checks weekly from week 9 on."
+      "In veg": "Slow to start, then away it goes. He germinates it first to buy the season some extra length.",
+      "In flower": "Airy buds handle damp better than dense ones, but the long finish means mould checks every few days.",
+      "At harvest": "The last plant standing every year. Weekly trichome checks from week nine onward."
     }
   }
 ];
 
-const STEPS = [
+const STAGES = [
   {
     title: "Germination", when: "Days 1–7",
-    desc: "He starts seeds between damp paper towels inside two plates, kept warm (around 22–25°C) in a dark cupboard. Taproots show in 2–5 days.",
-    checks: ["Soak seeds 12 hrs in a glass of water", "Move to damp paper towels between plates", "Keep warm & dark, check daily", "Plant taproot-down, 1 cm deep, once root is ~1 cm"]
+    desc: "Seeds go between damp paper towels inside two plates, kept warm at 22–25°C in a dark cupboard. Taproots break in two to five days.",
+    jobs: ["Soak the seeds 12 hours in a glass of water", "Move them to damp towels between two plates", "Keep warm and dark, check daily", "Plant taproot-down 1 cm deep once the root is about 1 cm"]
   },
   {
     title: "Seedling", when: "Weeks 1–3",
-    desc: "Small pots with light seed-starting mix on a bright windowsill or under a small light. His #1 rule here: water lightly — most seedlings are killed with kindness.",
-    checks: ["Small pots, light airy soil mix", "Gentle light 18 hrs/day", "Water only when top of soil is dry", "Harden off outdoors a few hours a day in week 3"]
+    desc: "Small pots of light seed-starting mix on a bright sill or under a modest lamp. His first rule here: water lightly. Most seedlings are killed with kindness.",
+    jobs: ["Small pots, light airy mix", "Gentle light around 18 hours a day", "Water only when the top of the soil is dry", "Harden off outdoors a few hours a day in week three"]
   },
   {
-    title: "Transplant & veg", when: "Weeks 3–8",
-    desc: "Into final fabric pots or garden beds with his living-soil mix (compost, worm castings, perlite). Topping once or twice plus low-stress training gives him a wide, even canopy.",
-    checks: ["Transplant into final bed / 40 L+ fabric pot", "Mulch the soil surface", "Top above the 4th–5th node", "Tie branches down weekly (LST)", "Feed compost tea every 2 weeks"]
+    title: "Transplant and veg", when: "Weeks 3–8",
+    desc: "Out into final fabric pots or beds of his living-soil mix — compost, worm castings, perlite. Topping once or twice plus steady low-stress training gives him a wide, even canopy.",
+    jobs: ["Move into the final bed or a 40 L+ fabric pot", "Mulch the soil surface", "Top above the fourth or fifth node", "Tie branches down weekly", "Compost tea every second week"]
   },
   {
-    title: "Flowering", when: "When days shorten",
-    desc: "Outdoors the plant decides — flowering starts as days shorten in late summer. He switches to bloom-leaning feeding, supports branches, and defoliates lightly for airflow.",
-    checks: ["Switch to bloom feeding (less N, more P-K)", "Stake or cage every plant", "Remove large leaves shading bud sites", "Inspect weekly for pests & mold"]
+    title: "Flowering", when: "As the days shorten",
+    desc: "Outdoors the plant decides, not the grower — flowering begins as late summer light drops away. He shifts the feed toward bloom, supports every branch, and thins leaves lightly for airflow.",
+    jobs: ["Switch to bloom feeding: less nitrogen, more phosphorus and potassium", "Stake or cage every plant", "Remove large leaves shading bud sites", "Inspect weekly for pests and mould"]
   },
   {
-    title: "Ripening & flush", when: "Final 2 weeks",
-    desc: "A jeweler's loupe on the trichomes tells him when: mostly cloudy with the first ambers appearing. Final two weeks the plants get plain water only.",
-    checks: ["Check trichomes with a loupe every few days", "Plain water only for the last 2 weeks", "Protect buds from heavy rain", "Plan harvest for a dry morning"]
+    title: "Ripening", when: "The final fortnight",
+    desc: "A jeweller's loupe on the trichomes tells him when: mostly cloudy, with the first ambers arriving. The last two weeks are plain water only.",
+    jobs: ["Check trichomes with a loupe every few days", "Plain water for the last two weeks", "Keep heavy rain off the buds", "Aim the harvest at a dry morning"]
   },
   {
     title: "Harvest", when: "One good morning",
-    desc: "He cuts at first light, when terpenes are at their peak, taking whole branches. Big fan leaves come off same-day; the fine trim happens after drying.",
-    checks: ["Harvest early morning", "Cut branch by branch, handle buds by the stem", "Remove big fan leaves", "Hang branches immediately"]
+    desc: "He cuts at first light, when the terpenes are at their peak, taking whole branches at a time. Big fan leaves come off the same day; the fine trim waits until after the dry.",
+    jobs: ["Cut at first light", "Take it branch by branch, handling buds by the stem", "Strip the big fan leaves", "Hang the branches straight away"]
   },
   {
-    title: "Dry & cure", when: "2 wks + 4+ wks",
-    desc: "Branches hang in a dark room at his '60/60' target — 60°F (15–16°C) and 60% humidity — for 10–14 days. Then buds are trimmed and cured in glass jars, opened daily at first.",
-    checks: ["Hang in dark room, ~60°F / 60% RH", "Dry 10–14 days until small stems snap", "Trim and jar the buds", "Burp jars daily for 2 weeks, then weekly", "Cure at least 4 weeks before judging"]
+    title: "Dry and cure", when: "2 weeks, then 4 or more",
+    desc: "Branches hang in a dark room at his sixty-sixty target — around 15–16°C and 60% humidity — for ten to fourteen days. Then the buds are trimmed and cured in glass, opened daily at first.",
+    jobs: ["Hang in a dark room near 15°C and 60% humidity", "Dry ten to fourteen days, until small stems snap", "Trim and jar the buds", "Burp the jars daily for a fortnight, then weekly", "Cure at least four weeks before you judge it"]
   }
 ];
 
 const TIPS = [
-  { topic: "Watering", quote: "Lift the pot. Light means water, heavy means wait. The plant will never punish you for a day too dry, but it never forgives soggy roots." },
-  { topic: "Soil", quote: "I feed the soil, not the plant. Good compost in spring does more than any bottle you can buy in summer." },
-  { topic: "Training", quote: "Bend, don't cut, whenever you can. Every branch you tie down into the sun becomes another top." },
-  { topic: "Patience", quote: "The biggest yield increase I ever got was free — I just learned to wait for cloudy trichomes instead of harvesting when I got excited." },
-  { topic: "Airflow", quote: "Mold took a whole plant from me once. Now I'd rather have a smaller, open plant than a big crowded one." },
+  { topic: "Watering", quote: "Lift the pot. Light means water, heavy means wait. A plant will never punish you for a day too dry, but it never forgives soggy roots." },
+  { topic: "Soil", quote: "I feed the soil, not the plant. Good compost in spring does more than anything you can buy in a bottle in summer." },
+  { topic: "Training", quote: "Bend, don't cut, wherever you can. Every branch you tie down into the sun becomes another top." },
+  { topic: "Patience", quote: "The biggest yield increase I ever got was free. I just learned to wait for cloudy trichomes instead of harvesting the day I got excited." },
+  { topic: "Airflow", quote: "Mould took a whole plant off me once. Now I'd rather have a smaller open plant than a big crowded one." },
   { topic: "Curing", quote: "Drying and curing is half the quality. Nobody believes me until they've rushed a harvest once and tasted the difference." },
-  { topic: "Record keeping", quote: "I write down everything: dates, feeds, weather, mistakes. My notebook is worth more than my seed collection." },
-  { topic: "Community", quote: "The best thing about growing is giving it away — knowledge first, harvest second." }
+  { topic: "Notebook", quote: "Write everything down — dates, feeds, weather, mistakes. My notebook is worth more than my seed collection." },
+  { topic: "Sharing", quote: "The best part of growing is giving it away. Knowledge first, harvest second." }
 ];
 
-/* ================= Personalization (photo + name) ================= */
-const avatarSlot = document.getElementById("avatarSlot");
-const avatarImg = document.getElementById("avatarImg");
+/* =================== The grower =================== */
+const portrait = document.getElementById("portrait");
+const portraitImg = document.getElementById("portraitImg");
 const photoInput = document.getElementById("photoInput");
-const growerName = document.getElementById("growerName");
-const modalAvatar = document.getElementById("modalAvatar");
-const modalAvatarPh = document.getElementById("modalAvatarPh");
+const nameEl = document.getElementById("growerName");
+const detailBy = document.getElementById("detailBy");
+const detailPhoto = document.getElementById("detailPhoto");
 
-function applyPhoto(src) {
-  avatarImg.src = src;
-  avatarSlot.classList.add("has-photo");
-  modalAvatar.src = src;
-  modalAvatar.style.display = "inline-block";
-  modalAvatarPh.style.display = "none";
+function showPhoto(src) {
+  portraitImg.src = src;
+  portrait.classList.add("has-photo");
+  detailPhoto.src = src;
+  detailBy.classList.add("has-photo");
 }
 
-const savedPhoto = localStorage.getItem("growerPhoto");
-if (savedPhoto) {
-  applyPhoto(savedPhoto);
+const storedPhoto = localStorage.getItem("growerPhoto");
+if (storedPhoto) {
+  showPhoto(storedPhoto);
 } else {
-  // Also works by simply dropping a file named grower-photo.jpg next to this page
+  // Also picks up a file simply dropped in beside this page.
   const probe = new Image();
-  probe.onload = () => applyPhoto("grower-photo.jpg");
+  probe.onload = () => showPhoto("grower-photo.jpg");
   probe.src = "grower-photo.jpg";
 }
 
-avatarSlot.addEventListener("click", () => photoInput.click());
+portrait.addEventListener("click", () => photoInput.click());
 photoInput.addEventListener("change", () => {
   const file = photoInput.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
-    try { localStorage.setItem("growerPhoto", e.target.result); } catch (_) { /* photo too large to persist; still shown this session */ }
-    applyPhoto(e.target.result);
+    try { localStorage.setItem("growerPhoto", e.target.result); }
+    catch (_) { /* too large to store; still shown for this visit */ }
+    showPhoto(e.target.result);
   };
   reader.readAsDataURL(file);
 });
 
-const savedName = localStorage.getItem("growerName");
-if (savedName) growerName.textContent = savedName;
-growerName.addEventListener("blur", () => {
-  const v = growerName.textContent.trim() || "The Grower";
-  growerName.textContent = v;
+const growerName = () => localStorage.getItem("growerName") || "Grower";
+if (localStorage.getItem("growerName")) nameEl.textContent = growerName();
+nameEl.addEventListener("blur", () => {
+  const v = nameEl.textContent.trim() || "Grower";
+  nameEl.textContent = v;
   localStorage.setItem("growerName", v);
 });
-growerName.addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); growerName.blur(); }
+nameEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); nameEl.blur(); }
 });
 
-/* ================= Tabs ================= */
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-  });
-});
-
-/* ================= Strain cards + modal ================= */
-const grid = document.getElementById("strainGrid");
-STRAINS.forEach((s, i) => {
-  const card = document.createElement("div");
-  card.className = "strain-card";
-  card.innerHTML = `
-    <div class="type-row">
-      <span class="strain-type">${s.type}</span>
-      <span class="difficulty" title="Difficulty">${"🌶".repeat(s.difficulty)}</span>
-    </div>
-    <h3>${s.name}</h3>
-    <p class="blurb">${s.blurb}</p>
-    <div class="stat-row">
-      <span class="stat"><b>${s.flower}</b>flowering</span>
-      <span class="stat"><b>${s.height}</b>height</span>
-      <span class="stat"><b>${s.yield}</b>yield</span>
-    </div>`;
-  card.addEventListener("click", () => openModal(i));
-  grid.appendChild(card);
-});
-
-const backdrop = document.getElementById("modalBackdrop");
-function openModal(i) {
-  const s = STRAINS[i];
-  document.getElementById("modalType").textContent = s.type + "  ·  difficulty " + "🌶".repeat(s.difficulty);
-  document.getElementById("modalName").textContent = s.name;
-  document.getElementById("modalWho").textContent = (localStorage.getItem("growerName") || "The Grower") + "'s take";
-  document.getElementById("modalTake").textContent = s.take;
-  const dl = document.getElementById("modalStages");
-  dl.innerHTML = "";
-  Object.entries(s.stages).forEach(([stage, note]) => {
-    dl.insertAdjacentHTML("beforeend", `<dt>${stage}</dt><dd>${note}</dd>`);
-  });
-  backdrop.classList.add("open");
-}
-document.getElementById("modalClose").addEventListener("click", () => backdrop.classList.remove("open"));
-backdrop.addEventListener("click", e => { if (e.target === backdrop) backdrop.classList.remove("open"); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") backdrop.classList.remove("open"); });
-
-/* ================= Method timeline + checklist ================= */
-const timeline = document.getElementById("timeline");
-let checks = JSON.parse(localStorage.getItem("growChecks") || "{}");
-
-STEPS.forEach((step, si) => {
-  const el = document.createElement("div");
-  el.className = "step" + (si === 0 ? " open" : "");
-  el.innerHTML = `
-    <div class="step-head">
-      <div class="step-num">${si + 1}</div>
-      <h3>${step.title}</h3>
-      <span class="when">${step.when}</span>
-      <span class="chev">▾</span>
-    </div>
-    <div class="step-body">
-      <p>${step.desc}</p>
-      <ul class="checklist">
-        ${step.checks.map((c, ci) => {
-          const key = si + "-" + ci;
-          const on = checks[key] ? " checked" : "";
-          return `<li data-key="${key}" class="${on.trim()}"><span class="box">${checks[key] ? "✓" : ""}</span>${c}</li>`;
-        }).join("")}
-      </ul>
-    </div>`;
-  el.querySelector(".step-head").addEventListener("click", () => el.classList.toggle("open"));
-  el.querySelectorAll(".checklist li").forEach(li => {
-    li.addEventListener("click", () => {
-      const key = li.dataset.key;
-      checks[key] = !checks[key];
-      li.classList.toggle("checked", checks[key]);
-      li.querySelector(".box").textContent = checks[key] ? "✓" : "";
-      localStorage.setItem("growChecks", JSON.stringify(checks));
-      updateProgress();
+/* =================== Sections =================== */
+const tabs = [...document.querySelectorAll(".tab")];
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
     });
   });
-  timeline.appendChild(el);
 });
 
-const totalChecks = STEPS.reduce((n, s) => n + s.checks.length, 0);
-function updateProgress() {
-  const done = Object.values(checks).filter(Boolean).length;
-  const pct = Math.round((done / totalChecks) * 100);
-  document.getElementById("progressFill").style.width = pct + "%";
-  document.getElementById("progressLabel").textContent =
-    pct === 100 ? "🎉 Season complete — time to enjoy the harvest!" : pct + "% of the season complete";
-  document.querySelectorAll(".step").forEach((el, si) => {
-    const allDone = STEPS[si].checks.every((_, ci) => checks[si + "-" + ci]);
-    el.classList.toggle("done", allDone);
+/* =================== Seed packets =================== */
+const pips = n => "●".repeat(n) + "○".repeat(3 - n);
+const packets = document.getElementById("packets");
+
+STRAINS.forEach((s, i) => {
+  const el = document.createElement("button");
+  el.className = "packet";
+  el.type = "button";
+  el.innerHTML =
+    '<div class="kind">' + s.kind + '</div>' +
+    '<h3>' + s.name + '</h3>' +
+    '<p class="blurb">' + s.blurb + '</p>' +
+    '<div class="spec">' +
+      '<div>Flowering<b>' + s.flower + '</b></div>' +
+      '<div>Habit<b>' + s.height + '</b></div>' +
+      '<div>Yield<b>' + s.size + '</b></div>' +
+    '</div>' +
+    '<div class="spec" style="grid-template-columns:1fr"><div>Demands on the grower<b class="pips">' + pips(s.demand) + '</b></div></div>';
+  el.addEventListener("click", () => openDetail(i));
+  packets.appendChild(el);
+});
+
+const detail = document.getElementById("detail");
+function openDetail(i) {
+  const s = STRAINS[i];
+  document.getElementById("detailKind").textContent = s.kind + " · demands " + pips(s.demand);
+  document.getElementById("detailName").textContent = s.name;
+  document.getElementById("detailWho").textContent = growerName() + "'s take";
+  document.getElementById("detailTake").textContent = s.take;
+  const dl = document.getElementById("detailStages");
+  dl.textContent = "";
+  Object.entries(s.stages).forEach(([stage, note]) => {
+    const dt = document.createElement("dt"); dt.textContent = stage;
+    const dd = document.createElement("dd"); dd.textContent = note;
+    dl.append(dt, dd);
+  });
+  detail.showModal();
+}
+document.getElementById("detailClose").addEventListener("click", () => detail.close());
+detail.addEventListener("click", e => { if (e.target === detail) detail.close(); });
+
+/* =================== Season timeline =================== */
+const timeline = document.getElementById("timeline");
+let done = JSON.parse(localStorage.getItem("growChecks") || "{}");
+const totalJobs = STAGES.reduce((n, s) => n + s.jobs.length, 0);
+
+STAGES.forEach((stage, si) => {
+  const wrap = document.createElement("section");
+  wrap.className = "stage";
+
+  const head = document.createElement("button");
+  head.className = "stage-head";
+  head.type = "button";
+  head.setAttribute("aria-expanded", si === 0 ? "true" : "false");
+  head.innerHTML =
+    '<span class="ordinal">' + (si + 1) + '</span>' +
+    '<h3>' + stage.title + '</h3>' +
+    '<span class="when">' + stage.when + '</span>';
+
+  const body = document.createElement("div");
+  body.className = "stage-body";
+  body.hidden = si !== 0;
+
+  const intro = document.createElement("p");
+  intro.textContent = stage.desc;
+  const list = document.createElement("ul");
+  list.className = "jobs";
+
+  stage.jobs.forEach((job, ji) => {
+    const key = si + "-" + ji;
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(!!done[key]));
+    btn.innerHTML = '<span class="tick" aria-hidden="true">&#10003;</span><span class="job-text"></span>';
+    btn.querySelector(".job-text").textContent = job;
+    btn.addEventListener("click", () => {
+      done[key] = !done[key];
+      btn.setAttribute("aria-pressed", String(!!done[key]));
+      localStorage.setItem("growChecks", JSON.stringify(done));
+      refreshGauge();
+    });
+    li.appendChild(btn);
+    list.appendChild(li);
+  });
+
+  body.append(intro, list);
+  head.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open;
+    head.setAttribute("aria-expanded", String(open));
+  });
+  wrap.append(head, body);
+  timeline.appendChild(wrap);
+});
+
+function refreshGauge() {
+  const count = Object.values(done).filter(Boolean).length;
+  const pct = Math.round((count / totalJobs) * 100);
+  document.getElementById("gaugeFill").style.width = pct + "%";
+  document.getElementById("gaugeLabel").textContent =
+    pct === 100 ? "Season complete — enjoy the harvest" : pct + "% of the season done";
+  document.querySelectorAll(".stage").forEach((el, si) => {
+    el.classList.toggle("complete", STAGES[si].jobs.every((_, ji) => done[si + "-" + ji]));
   });
 }
-updateProgress();
+refreshGauge();
 
-document.getElementById("resetProgress").addEventListener("click", () => {
-  if (!confirm("Reset the whole season's checklist?")) return;
-  checks = {};
+document.getElementById("restart").addEventListener("click", () => {
+  if (!confirm("Clear every tick and start a new season?")) return;
+  done = {};
   localStorage.setItem("growChecks", "{}");
-  document.querySelectorAll(".checklist li").forEach(li => {
-    li.classList.remove("checked");
-    li.querySelector(".box").textContent = "";
-  });
-  updateProgress();
+  document.querySelectorAll("ul.jobs button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  refreshGauge();
 });
 
-/* ================= Tips carousel ================= */
-let tipIndex = 0;
+/* =================== Tips =================== */
+let tip = 0;
 function renderTip() {
-  document.getElementById("tipTopic").textContent = TIPS[tipIndex].topic;
-  document.getElementById("tipQuote").textContent = "“" + TIPS[tipIndex].quote + "”";
-  document.getElementById("tipCount").textContent = (tipIndex + 1) + " / " + TIPS.length;
+  document.getElementById("tipTopic").textContent = TIPS[tip].topic;
+  document.getElementById("tipQuote").textContent = "“" + TIPS[tip].quote + "”";
+  document.getElementById("tipAttrib").textContent = growerName();
+  document.getElementById("tipOf").textContent = (tip + 1) + " of " + TIPS.length;
 }
-document.getElementById("tipPrev").addEventListener("click", () => { tipIndex = (tipIndex - 1 + TIPS.length) % TIPS.length; renderTip(); });
-document.getElementById("tipNext").addEventListener("click", () => { tipIndex = (tipIndex + 1) % TIPS.length; renderTip(); });
+document.getElementById("tipPrev").addEventListener("click", () => { tip = (tip - 1 + TIPS.length) % TIPS.length; renderTip(); });
+document.getElementById("tipNext").addEventListener("click", () => { tip = (tip + 1) % TIPS.length; renderTip(); });
 renderTip();
 </script>
 </body>
