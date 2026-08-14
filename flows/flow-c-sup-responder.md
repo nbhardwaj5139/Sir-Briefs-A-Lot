@@ -94,11 +94,15 @@ an underscore.
 ## Apply to each
 
 - Input (fx): `body('Run_script')?['result']`
-- Contains one action — Append to string variable `Digest`, Value (fx):
+- Contains one action — Append to string variable `Digest`, Value (fx).
+  Off-day rows (script emits `shift: "Off"` for gap days) render greyed:
 
 ```
-concat('<tr><td>', items('Apply_to_each')?['label'], '</td><td>', items('Apply_to_each')?['shift'], '</td><td>', items('Apply_to_each')?['location'], '</td><td>', items('Apply_to_each')?['colleagues'], '</td></tr>')
+concat('<tr', if(equals(items('Apply_to_each')?['shift'], 'Off'), ' style="color:#999999;font-style:italic"', ''), '><td>', items('Apply_to_each')?['label'], '</td><td>', items('Apply_to_each')?['shift'], '</td><td>', items('Apply_to_each')?['location'], '</td><td>', items('Apply_to_each')?['colleagues'], '</td></tr>')
 ```
+
+  (Teams may strip inline styles; the `Off / — / —` cells still mark the
+  gap if the grey doesn't render.)
 
 ## Post message in a chat or channel
 

@@ -22,9 +22,9 @@ interface Assignment {
   role: string;
   date: string;      // yyyy-MM-dd
   label: string;     // "Thu 14 Aug"
-  location: string;  // BrA, B44, B72, ATS, ...
-  shift: string;     // "Day" | "Night"
-  colleagues: string; // "A, B" or "on your own"
+  location: string;  // BrA, B44, B72, ATS, ... ("—" on Off rows)
+  shift: string;     // "Day" | "Night" | "Off"
+  colleagues: string; // "A, B" / "on your own" / "—"
 }
 
 function main(
@@ -162,6 +162,34 @@ function main(
       }
     }
     mine[i].colleagues = others.length > 0 ? others.join(", ") : "on your own";
+  }
+
+  // Fill the gaps — one "Off" row per windowed day with no shift, so days
+  // off are visible in the table instead of silently skipped. Only when a
+  // specific person asked and a valid window exists; an "everyone" query
+  // would make off-days meaningless.
+  if (wanted.length > 0 && lower.length > 0) {
+    const have: { [date: string]: boolean } = {};
+    for (let i = 0; i < mine.length; i++) {
+      have[mine[i].date] = true;
+    }
+    const cursor = new Date(lower + "T00:00:00Z");
+    const end = new Date(upper + "T00:00:00Z");
+    while (cursor < end) {
+      const iso = cursor.toISOString().slice(0, 10);
+      if (!have[iso]) {
+        mine.push({
+          name: "",
+          role: "",
+          date: iso,
+          label: dayLabel(iso),
+          location: "—",
+          shift: "Off",
+          colleagues: "—"
+        });
+      }
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
   }
 
   mine.sort((a, b) => a.date < b.date ? -1 : (a.date > b.date ? 1 : 0));
