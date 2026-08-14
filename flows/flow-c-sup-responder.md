@@ -28,9 +28,13 @@ When a new channel message is added   (Team: MST-Sir-Briefs-A-Lot / Channel: Sir
 
 ## Condition (two rows, And)
 
-Row 1 — message contains sup:
-- Left (fx): `toLower(triggerOutputs()?['body/body/content'])`
+Row 1 — post contains sup (subject **or** body — the Posts-layout compose
+box leads with the subject line, so that's where people type it):
+- Left (fx): `toLower(concat(coalesce(triggerOutputs()?['body/subject'], ''), ' ', coalesce(triggerOutputs()?['body/body/content'], '')))`
 - **contains** / `sup`
+
+(Loose match by design — the channel is bot-only. Tighten if it ever
+hosts real discussion, since any post containing "sup" fires the flow.)
 
 Row 2 — sender is a human (stops the bot triggering on its own posts):
 - Left (fx): `length(coalesce(triggerOutputs()?['body/from/user/id'], ''))`
