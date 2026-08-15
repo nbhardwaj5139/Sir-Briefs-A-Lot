@@ -41,7 +41,7 @@ reads the live cross-tab directly (45 people, dates across columns,
 | Flow C — Sup Responder | Power Automate, same env | `flows/flow-c-sup-responder.md` |
 | `Sir-Briefs-A-Lot` AI prompt | AI hub → Prompts (currently unplugged — see below) | `ai-prompt/sir-briefs-a-lot-prompt.md` |
 | `Shift Logs` list schema | SharePoint site MST-Sir-Briefs-A-Lot | `sharepoint/shift-logs-list.md` |
-| Flow D — Welcome DM | Power Automate, same env | (trivial: `When a new team member is added` → Apply to each over `triggerOutputs()?['body/value']` → Get user profile via `items(...)?['id']` → Flow-bot DM with usage instructions) |
+| Flow D — Welcome DM | Power Automate, same env | (`When a new team member is added` fires once per member with a **single** user object as the body — loop over `createArray(triggerOutputs()?['body'])`, Get user profile via `items('Apply_to_each')?['id']`, Flow-bot DM with usage instructions) |
 
 ## Current status (v1, 2026-08-14)
 
