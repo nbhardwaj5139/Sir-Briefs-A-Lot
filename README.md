@@ -71,3 +71,12 @@ reads the live cross-tab directly (45 people, dates across columns,
    `sup` is not instant; tell new users.
 6. **Year rollover** — the sheet's date row has no year; the script
    assumes the current year. Dec→Jan week spans will mislabel.
+
+---
+
+## Also in this repo
+
+`workout-app/` — **VoiceLift**, an unrelated side project: a voice-logged
+workout tracker that parses spoken sets ("bench press 185 for 8"), coaches the
+next set against your own history, and charts progressive overload. Static
+HTML/JS, no dependencies. See `workout-app/README.md`.
