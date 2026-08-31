@@ -119,9 +119,15 @@ per muscle over the last 7 days.
 
 ## Where the data lives
 
-In `localStorage`, in your browser, on your device. Nothing is uploaded and
-there is no account. The flip side: clearing site data erases your log, so take
-a JSON backup occasionally.
+Your **training log** lives in `localStorage`, in your browser, on your device.
+It is never uploaded and there is no account. The flip side: clearing site data
+erases it, so take a JSON backup occasionally.
+
+Your **voice** is a separate question. The Web Speech API is implemented by the
+browser, not by this app, and in Chrome that means the audio is sent to Google's
+servers for recognition. Safari's behaviour depends on the platform and language.
+So: the log is local, the audio may not be. If that matters to you, the honest
+fix is an on-device recogniser (a WASM Whisper build), not a privacy claim.
 
 ## Layout
 
