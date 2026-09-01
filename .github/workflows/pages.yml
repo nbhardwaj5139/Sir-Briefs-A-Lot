@@ -1,0 +1,58 @@
+# Publishes workout-app/ to GitHub Pages.
+#
+# One-time setup by a repo admin: Settings → Pages → Build and deployment →
+# Source: "GitHub Actions". Nothing else is needed; there is no build step,
+# the app is static files.
+#
+# Site lands at https://<owner>.github.io/Sir-Briefs-A-Lot/
+
+name: Deploy VoiceLift to Pages
+
+on:
+  push:
+    branches:
+      - main
+      - claude/voice-logged-workout-app-7ca3qp
+    paths:
+      - 'workout-app/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push supersedes an in-flight one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the test suite
+        working-directory: workout-app
+        run: node --test test/*.test.mjs
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Upload the app directory
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: workout-app
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

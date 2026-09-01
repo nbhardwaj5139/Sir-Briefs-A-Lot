@@ -16,6 +16,7 @@ import * as A from './analytics.js';
 import { advise, reviewSet, sessionFlags, speakAdvice, RULES } from './coach.js';
 import { renderLine, renderBars, renderHBars, renderTable } from './charts.js';
 import { Recognizer, speak, speechSupported, speechUnavailableReason } from './speech.js';
+import { ScreenLock, wakeLockSupported } from './wakelock.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -25,6 +26,18 @@ let session = null;          // the open session, if any
 let currentExerciseId = null;
 let lastSetRef = null;       // { sessionId, setId } for undo / amend
 let restTimer = null;
+let installPrompt = null;   // the deferred beforeinstallprompt event
+let resumeMicOnReturn = false;
+
+const screenLock = new ScreenLock((held) => {
+  const el = document.getElementById('screen-lock');
+  if (el) el.hidden = !held;
+});
+
+/** The screen is held awake only while the mic is live or a rest timer runs. */
+function syncScreenLock() {
+  screenLock.sync(recognizer.wanted || restTimer !== null);
+}
 
 const unit = () => state.settings.unit;
 const persist = () => store.save(state);
@@ -162,12 +175,14 @@ function startRest(seconds, label = 'Rest') {
   };
   tick();
   restTimer = setInterval(tick, 250);
+  syncScreenLock();
 }
 
 function stopRest() {
   if (restTimer) clearInterval(restTimer);
   restTimer = null;
   $('#rest-timer').hidden = true;
+  syncScreenLock();
 }
 
 // ---------------------------------------------------------------------------
@@ -760,6 +775,7 @@ const recognizer = new Recognizer({
     handleUtterance(t, 'voice');
   },
   onState: (s) => {
+    syncScreenLock();
     const mic = $('#mic');
     mic.setAttribute('aria-pressed', s === 'listening' ? 'true' : 'false');
     $('#mic-status').textContent = s === 'listening'
@@ -881,7 +897,138 @@ function wire() {
     recognizer.toggle();
   });
 
+  $('#install-btn').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    renderInstallState();
+  });
+
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    installPrompt = ev;
+    renderInstallState();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    renderInstallState();
+    toast('<div class="toast-main">Installed</div><p class="small muted">Open it from your home screen from now on.</p>');
+  });
+
+  document.addEventListener('visibilitychange', handleVisibility);
+
+  window.addEventListener('offline', () => {
+    toast('<div class="toast-main">Offline</div><p class="small muted">Logging still works — everything is stored on the device. Voice recognition needs a connection in most browsers.</p>', { level: 'low' });
+  });
+
   setInterval(renderSessionMeta, 30000);
+}
+
+// ---------------------------------------------------------------------------
+// Installability, offline, and staying alive on a phone
+// ---------------------------------------------------------------------------
+
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches
+  || window.navigator.standalone === true;
+
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function renderInstallState() {
+  const state = $('#install-state');
+  const hint = $('#install-hint');
+  const btn = $('#install-btn');
+
+  if (isStandalone()) {
+    state.textContent = 'Installed. You are running the home-screen app.';
+    btn.hidden = true;
+  } else if (installPrompt) {
+    state.textContent = 'Not installed yet.';
+    btn.hidden = false;
+  } else if (isIOS()) {
+    state.textContent = 'Not installed yet.';
+    btn.hidden = true;
+    hint.textContent = 'On iPhone: tap the Share button in Safari, then "Add to Home Screen". '
+      + 'Installing matters here — the home-screen app gets a full screen and keeps the mic '
+      + 'behaving better than a browser tab.';
+    return;
+  } else {
+    state.textContent = 'Not installed. Your browser has not offered an install prompt yet — '
+      + 'it usually appears after a visit or two, or in the address bar menu.';
+    btn.hidden = true;
+  }
+
+  hint.textContent = wakeLockSupported
+    ? 'Once installed it works with no signal, and the screen is held awake while the mic is live.'
+    : 'Once installed it works with no signal. This browser has no Wake Lock support, so set your '
+      + 'screen timeout longer before a session.';
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  // file:// has no service worker, and that is fine — it is a dev-only case.
+  if (location.protocol === 'file:') return;
+
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    reg.addEventListener('updatefound', () => {
+      const incoming = reg.installing;
+      if (!incoming) return;
+      incoming.addEventListener('statechange', () => {
+        // A worker that installs while one is already in control is an update,
+        // not a first run.
+        if (incoming.state === 'installed' && navigator.serviceWorker.controller) {
+          toast('<div class="toast-main">A new version is ready</div>'
+            + '<p class="small muted">Reload to pick it up. Your log is untouched either way.</p>', {
+            ttl: 0,
+            actions: [{
+              label: 'Reload',
+              run: () => {
+                incoming.postMessage('SKIP_WAITING');
+                navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+              },
+            }],
+          });
+        }
+      });
+    });
+  }).catch((err) => console.warn('Service worker registration failed:', err));
+}
+
+/**
+ * Phones suspend a backgrounded tab, and iOS tears down speech recognition
+ * outright when the screen locks. Stand the mic down cleanly on the way out and
+ * put it back when the user returns, rather than leaving a dead recogniser that
+ * looks live.
+ */
+function handleVisibility() {
+  if (document.visibilityState === 'hidden') {
+    if (recognizer.wanted) {
+      resumeMicOnReturn = true;
+      recognizer.stop();
+    }
+    return;
+  }
+  if (resumeMicOnReturn) {
+    resumeMicOnReturn = false;
+    recognizer.start();
+    toast('<div class="toast-main">Mic restarted</div>'
+      + '<p class="small muted">Recognition stops when the screen locks — that is the browser, not the app. '
+      + 'Keep the screen on mid-workout and it stays listening.</p>', { level: 'low', ttl: 8000 });
+  }
+  syncScreenLock();
+}
+
+/** Deep links from the home-screen shortcuts: ?listen=1, ?tab=trends */
+function applyLaunchParams() {
+  const params = new URLSearchParams(location.search);
+  const tab = params.get('tab');
+  if (tab && $(`.tab-btn[data-tab="${CSS.escape(tab)}"]`)) {
+    $(`.tab-btn[data-tab="${CSS.escape(tab)}"]`).click();
+  }
+  if (params.get('listen') === '1' && speechSupported) recognizer.start();
+  if (params.size) history.replaceState(null, '', location.pathname);
 }
 
 function renderAll() {
@@ -889,6 +1036,7 @@ function renderAll() {
   renderTrends();
   renderSheet();
   renderSettings();
+  renderInstallState();
 }
 
 function boot() {
@@ -902,6 +1050,8 @@ function boot() {
   }
   wire();
   renderAll();
+  registerServiceWorker();
+  applyLaunchParams();
 }
 
 boot();
