@@ -31,11 +31,19 @@ python3 -m http.server 8080     # or: npx serve .
 The app is a PWA: install it and it runs fullscreen, offline, with the screen
 held awake.
 
-**Publishing it.** A repo admin flips one setting once — **Settings → Pages →
-Build and deployment → Source: "GitHub Actions"**. After that every push to
-`workout-app/` runs the tests and, if they pass, deploys. The site lands at
-`https://<owner>.github.io/Sir-Briefs-A-Lot/`. There is no build step; the
-workflow just uploads the directory.
+**Publishing it.** The deploy workflow is committed and green on the test job,
+but it needs one switch that only a repo admin can flip:
+
+> **Settings → Pages → Build and deployment → Source: "GitHub Actions"**
+
+The workflow genuinely cannot do this itself — creating a Pages site requires
+repo-admin rights that `GITHUB_TOKEN` does not have. Once it is flipped, re-run
+the workflow from the Actions tab and every later push to `workout-app/` runs
+the tests and, if they pass, deploys on its own.
+
+The site lands at `https://<owner>.github.io/Sir-Briefs-A-Lot/`. Serving from a
+subpath is tested — the service worker scope, manifest, and every asset path are
+relative, so it works at the repo subpath and at a domain root alike.
 
 **Installing it.**
 
