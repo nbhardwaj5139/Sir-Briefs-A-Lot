@@ -1,17 +1,19 @@
 # Publishes workout-app/ to GitHub Pages.
 #
-# ONE-TIME SETUP, and it has to be a human with admin on the repo:
+# SETUP, one time, by a human with admin on the repo:
 #   Settings → Pages → Build and deployment → Source: "GitHub Actions"
 #
-# The workflow cannot do this for you. `configure-pages` has an `enablement`
-# option that creates the Pages site over the API, but creating a site needs
-# repo-admin rights and GITHUB_TOKEN does not have them — it fails with
+# The workflow cannot do this itself. `configure-pages` has an `enablement`
+# option that creates the Pages site over the API, but site creation needs
+# repo-admin rights that GITHUB_TOKEN does not have — it fails with
 # "Resource not accessible by integration". Tried it; that is why it is not here.
 #
-# After that switch is flipped, re-run this workflow and every later push to
-# workout-app/ deploys on its own. There is no build step; the app is static.
+# Until that switch is flipped the deploy job is SKIPPED, not failed, so this
+# workflow never sends a red build email for a setting nobody has turned on yet.
+# The moment Pages is enabled, the next push deploys with nothing else to do.
 #
 # Site lands at https://<owner>.github.io/Sir-Briefs-A-Lot/
+# There is no build step; the app is static files.
 
 name: Deploy VoiceLift to Pages
 
@@ -47,8 +49,43 @@ jobs:
         working-directory: workout-app
         run: node --test test/*.test.mjs
 
+  # Is Pages actually turned on? If not, skip the deploy quietly rather than
+  # failing the run and mailing the repo owner about it.
+  check-pages:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.probe.outputs.enabled }}
+    steps:
+      - name: Probe the Pages API
+        id: probe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pages")
+
+          if [ "$code" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Pages is enabled — deploying." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Deploy skipped — GitHub Pages is not enabled"
+              echo
+              echo "The Pages API returned \`$code\`, so there is no site to publish to."
+              echo "The tests passed; nothing is wrong with the code."
+              echo
+              echo "To turn it on: **Settings → Pages → Build and deployment → Source: \"GitHub Actions\"**"
+              echo
+              echo "The next push to \`workout-app/\` will then deploy on its own."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   deploy:
-    needs: test
+    needs: [test, check-pages]
+    if: needs.check-pages.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
