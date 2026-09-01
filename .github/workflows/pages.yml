@@ -1,8 +1,9 @@
 # Publishes workout-app/ to GitHub Pages.
 #
-# One-time setup by a repo admin: Settings → Pages → Build and deployment →
-# Source: "GitHub Actions". Nothing else is needed; there is no build step,
-# the app is static files.
+# `enablement: true` turns Pages on via the API on the first run, so there is
+# no manual setup. If your org blocks that, the fallback is one setting:
+# Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# There is no build step; the app is static files.
 #
 # Site lands at https://<owner>.github.io/Sir-Briefs-A-Lot/
 
@@ -49,6 +50,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload the app directory
         uses: actions/upload-pages-artifact@v3
         with:
