@@ -26,6 +26,34 @@ python3 -m http.server 8080     # or: npx serve .
 # then open http://localhost:8080
 ```
 
+## Putting it on your phone
+
+The app is a PWA: install it and it runs fullscreen, offline, with the screen
+held awake.
+
+**Publishing it.** A repo admin flips one setting once — **Settings → Pages →
+Build and deployment → Source: "GitHub Actions"**. After that every push to
+`workout-app/` runs the tests and, if they pass, deploys. The site lands at
+`https://<owner>.github.io/Sir-Briefs-A-Lot/`. There is no build step; the
+workflow just uploads the directory.
+
+**Installing it.**
+
+- **Android / Chrome / Edge** — the browser offers an install prompt, or use the
+  button in Settings → Install.
+- **iPhone / Safari** — Share → *Add to Home Screen*. Safari never offers a
+  prompt, so the app tells you this rather than waiting for one that isn't
+  coming.
+
+**Why bother installing:** you get the full screen back, it opens with no
+address bar, and the service worker means it works in a basement gym with no
+signal. Your log was always local; now the app itself is too.
+
+**Screen Wake Lock** is held while the mic is live or a rest timer is running,
+and released as soon as neither is — so the screen doesn't lock between sets,
+but it also isn't burning battery while you read the charts. Where Wake Lock
+isn't supported the app says so and tells you to lengthen your screen timeout.
+
 Speech recognition needs HTTPS or localhost, and a browser that ships the Web
 Speech API (Chrome, Edge, Safari 14.1+; **not** Firefox). Without it the app
 still runs — the text box feeds the exact same parser, so nothing is lost but
@@ -132,17 +160,21 @@ fix is an on-device recogniser (a WASM Whisper build), not a privacy claim.
 ## Layout
 
 ```
-index.html          markup and the shell
-css/styles.css      theme tokens, light and dark each chosen rather than flipped
-js/exercises.js     58 exercises with aliases, MET values, increments, rep ranges
-js/parser.js        speech → structured set (the interesting file)
-js/analytics.js     1RM, volume, calories, PRs, trend series, ACWR
-js/coach.js         recommendations and safety flags
-js/store.js         localStorage, CSV/JSON export, sample data
-js/charts.js        dependency-free SVG charts
-js/speech.js        Web Speech API wrapper with restart handling
-js/app.js           UI wiring
-test/               43 tests over the parser, analytics, and coach
+index.html            markup and the shell
+manifest.webmanifest  install metadata
+sw.js                 service worker — precache, offline, update prompt
+icons/                app icon (source SVG plus rendered PNGs)
+css/styles.css        theme tokens, light and dark each chosen rather than flipped
+js/exercises.js       58 exercises with aliases, MET values, increments, rep ranges
+js/parser.js          speech → structured set (the interesting file)
+js/analytics.js       1RM, volume, calories, PRs, trend series, ACWR
+js/coach.js           recommendations and safety flags
+js/store.js           localStorage, CSV/JSON export, sample data
+js/charts.js          dependency-free SVG charts
+js/speech.js          Web Speech API wrapper with restart handling
+js/wakelock.js        Screen Wake Lock, re-acquired on return to visibility
+js/app.js             UI wiring
+test/                 43 tests over the parser, analytics, and coach
 ```
 
 ## Known limits
@@ -157,5 +189,10 @@ test/               43 tests over the parser, analytics, and coach
    shift all matter more than any of these rules, and it can't see them.
 5. **Bodyweight is a static setting**, so calorie and bodyweight-lift volume
    numbers drift if yours changes and you don't update it.
-6. **No offline install yet** — a service worker and a web app manifest would
-   make it a proper installable PWA. That's the obvious next piece of work.
+6. **The mic stops when the screen locks.** This is the browser, not the app —
+   iOS tears down speech recognition on background, and Android suspends the
+   tab. The app stands the mic down cleanly and restarts it when you come back,
+   and the wake lock keeps the screen on while you're actually training, but
+   truly hands-off listening with the phone in your pocket needs a native
+   speech plugin and a store build. That is the one thing the web version
+   structurally cannot do.
